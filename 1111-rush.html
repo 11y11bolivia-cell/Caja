@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>11:11 — Control Rush</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:#fff;color:#111;font-family:'DM Sans',sans-serif;font-size:15px;min-height:100vh;padding-bottom:80px}
+.header{background:#111;padding:14px 16px 10px;position:sticky;top:0;z-index:100}
+.header-top{display:flex;justify-content:space-between;align-items:center}
+.logo{font-family:'Space Mono',monospace;font-size:18px;color:#fff;letter-spacing:2px}
+.logo span{color:#888;font-size:10px;font-family:'DM Sans',sans-serif;letter-spacing:1px;display:block;margin-top:-2px}
+.rush-badge{font-size:11px;padding:4px 10px;border-radius:20px;font-weight:600;letter-spacing:.5px}
+.rush-badge.activo{background:#fff;color:#111;animation:pulse 1.5s infinite}
+.rush-badge.normal{background:transparent;color:#888;border:1px solid #555}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+.header-sub{margin-top:8px;display:flex;gap:12px;font-size:12px;color:#888}
+.header-sub span{font-weight:600;color:#fff}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#111;border-top:1px solid #222;display:flex;z-index:100}
+.nav-btn{flex:1;padding:10px 4px 8px;border:none;background:none;color:#666;font-size:10px;font-family:'DM Sans',sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
+.nav-btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.5}
+.nav-btn.active{color:#fff}
+.section{display:none;padding:16px}
+.section.active{display:block}
+.card{background:#f8f8f8;border:1px solid #e8e8e8;border-radius:10px;padding:16px;margin-bottom:12px}
+.card-title{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#888;font-weight:600;margin-bottom:14px;font-family:'Space Mono',monospace}
+.rol-selector{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:16px}
+.rol-btn{padding:14px 8px;border:1.5px solid #ddd;border-radius:8px;background:#fff;color:#888;font-size:12px;font-weight:600;cursor:pointer;text-align:center;font-family:'DM Sans',sans-serif;letter-spacing:.5px;transition:all .15s}
+.rol-btn.active{background:#111;color:#fff;border-color:#111}
+.periodo-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:4px}
+.periodo-btn{padding:12px 8px;border:1.5px solid #ddd;border-radius:8px;background:#fff;color:#888;font-size:12px;font-weight:500;cursor:pointer;text-align:center;transition:all .15s;font-family:'DM Sans',sans-serif;line-height:1.4}
+.periodo-btn.active{background:#111;color:#fff;border-color:#111}
+.periodo-btn.rush{border-color:#c0392b;color:#c0392b}
+.periodo-btn.rush.active{background:#c0392b;color:#fff;border-color:#c0392b}
+.form-group{margin-bottom:12px}
+.form-label{font-size:12px;color:#888;margin-bottom:6px;display:block;font-weight:500}
+.form-input{width:100%;padding:11px 14px;background:#fff;border:1.5px solid #ddd;border-radius:8px;color:#111;font-size:15px;font-family:'DM Sans',sans-serif;outline:none;transition:border .15s}
+.form-input:focus{border-color:#111}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn-primary{width:100%;padding:14px;background:#111;color:#fff;border:none;border-radius:8px;font-size:15px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:opacity .15s}
+.btn-primary:active{opacity:.75}
+.btn-secondary{padding:10px 16px;background:#fff;color:#888;border:1.5px solid #ddd;border-radius:8px;font-size:13px;cursor:pointer;font-family:'DM Sans',sans-serif}
+.btn-danger{padding:10px 16px;background:#fff5f5;color:#c0392b;border:1.5px solid #e0b0b0;border-radius:8px;font-size:13px;cursor:pointer;font-family:'DM Sans',sans-serif}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.metric{background:#f8f8f8;border:1px solid #e8e8e8;border-radius:8px;padding:14px 12px}
+.metric-label{font-size:11px;color:#888;margin-bottom:4px;letter-spacing:.5px;font-family:'Space Mono',monospace}
+.metric-value{font-size:22px;font-weight:700;font-family:'Space Mono',monospace;color:#111}
+.metric-value.green{color:#1a7a3c}
+.metric-value.red{color:#c0392b}
+.prod-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #eee}
+.prod-row:last-child{border-bottom:none}
+.prod-name{flex:1;font-size:14px}
+.qty-control{display:flex;align-items:center;gap:8px}
+.qty-btn{width:30px;height:30px;border-radius:50%;border:1.5px solid #ddd;background:#fff;color:#111;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:monospace}
+.qty-btn:active{background:#111;color:#fff}
+.qty-num{font-size:15px;font-weight:700;min-width:24px;text-align:center;font-family:'Space Mono',monospace}
+.registro-item{padding:10px 0;border-bottom:1px solid #eee}
+.registro-item:last-child{border-bottom:none}
+.registro-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.registro-hora{font-size:12px;color:#888;font-family:'Space Mono',monospace}
+.periodo-tag{font-size:11px;padding:2px 8px;border-radius:20px;font-weight:600;border:1px solid}
+.tag-rush{background:#fdf0f0;color:#c0392b;border-color:#c0392b}
+.tag-normal{background:#eaf5ee;color:#1a7a3c;border-color:#1a7a3c}
+.registro-items{font-size:13px;color:#888}
+.cruce-table{width:100%;border-collapse:collapse;font-size:13px}
+.cruce-table th{text-align:left;padding:8px;color:#888;font-weight:500;border-bottom:1px solid #eee;font-size:11px;letter-spacing:.5px;font-family:'Space Mono',monospace}
+.cruce-table td{padding:8px;border-bottom:1px solid #eee;color:#111}
+.cruce-table tr:last-child td{border-bottom:none}
+.diff-ok{color:#1a7a3c;font-weight:700}
+.diff-warn{color:#8a5a00;font-weight:700}
+.diff-bad{color:#c0392b;font-weight:700}
+.alert-info{background:#eef3fb;color:#1a4a8a;border:1.5px solid #1a4a8a;padding:11px 14px;border-radius:8px;font-size:13px;margin-bottom:12px}
+.empty{text-align:center;padding:32px 16px;color:#ccc;font-size:14px}
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(20px);background:#111;color:#fff;padding:11px 20px;border-radius:30px;font-size:14px;font-weight:600;opacity:0;transition:all .3s;z-index:999;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.error{background:#c0392b}
+.intro-box{background:#111;border-radius:10px;padding:20px;margin-bottom:12px;text-align:center}
+.intro-logo{font-family:'Space Mono',monospace;font-size:28px;color:#fff;letter-spacing:4px;margin-bottom:4px}
+.intro-sub{font-size:11px;color:#888;letter-spacing:2px}
+.rush-list{font-size:13px;color:#888;line-height:2.1}
+.rush-list .r{color:#c0392b;font-weight:600}
+select.form-input{appearance:none}
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="header-top">
+    <div class="logo">11:11 <span>CONTROL RUSH</span></div>
+    <div class="rush-badge normal" id="rush-badge">NORMAL</div>
+  </div>
+  <div class="header-sub">
+    <div id="h-fecha">—</div>
+    <div>Punto: <span id="h-punto">—</span></div>
+    <div>Rol: <span id="h-rol">—</span></div>
+  </div>
+</div>
+
+<!-- INICIO -->
+<div class="section active" id="sec-inicio">
+  <div class="intro-box"><div class="intro-logo">11:11</div><div class="intro-sub">CONTROL RUSH</div></div>
+  <div class="card">
+    <div class="card-title">Tu rol en este turno</div>
+    <div class="rol-selector">
+      <button class="rol-btn" id="rb-barismo" onclick="selRol('Barismo','rb-barismo')">BARISMO</button>
+      <button class="rol-btn" id="rb-cocina" onclick="selRol('Cocina','rb-cocina')">COCINA</button>
+      <button class="rol-btn" id="rb-supervisor" onclick="selRol('Supervisor','rb-supervisor')">SUPERVISOR</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-group"><label class="form-label">Tu nombre</label><input class="form-input" type="text" id="nombre-user" placeholder="Tu nombre"></div>
+      <div class="form-group"><label class="form-label">Punto</label>
+        <select class="form-input" id="punto-user"><option>Tupuraya 1</option><option>San Luis</option></select>
+      </div>
+    </div>
+    <button class="btn-primary" onclick="iniciarSesion()">Iniciar turno</button>
+  </div>
+  <div class="card" style="border-left:3px solid #111">
+    <div class="card-title">Horarios Rush</div>
+    <div class="rush-list">
+      <span class="r">8:15 – 9:00</span> &nbsp; Rush matutino<br>
+      <span class="r">10:15 – 11:00</span> &nbsp; Rush media mañana<br>
+      <span class="r">11:45 – 14:00</span> &nbsp; Rush almuerzo (pico máximo)<br>
+      <span class="r">15:30 – 16:00</span> &nbsp; Rush tarde<br>
+      <span class="r">17:30 →</span> &nbsp; Rush nocturno
+    </div>
+  </div>
+</div>
+
+<!-- REGISTRO -->
+<div class="section" id="sec-registro">
+  <div id="sec-barismo" style="display:none">
+    <div class="card"><div class="card-title">Periodo</div><div class="periodo-grid" id="periodos-barismo"></div></div>
+    <div id="cat-bar-scroll" style="display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px;scrollbar-width:none"></div>
+    <div class="card"><div class="card-title">Bebidas producidas</div><div id="prods-barismo"></div></div>
+    <div class="card">
+      <div class="card-title">Resumen</div>
+      <div id="resumen-barismo"><div class="empty">Seleccioná bebidas arriba</div></div>
+      <button class="btn-primary" style="margin-top:12px" onclick="registrarBarismo()">Registrar producción</button>
+    </div>
+  </div>
+  <div id="sec-cocina-reg" style="display:none">
+    <div class="card"><div class="card-title">Periodo</div><div class="periodo-grid" id="periodos-cocina"></div></div>
+    <div class="card"><div class="card-title">Productos despachados</div><div id="prods-cocina"></div></div>
+    <div class="card">
+      <div class="card-title">Resumen</div>
+      <div id="resumen-cocina"><div class="empty">Seleccioná productos arriba</div></div>
+      <button class="btn-primary" style="margin-top:12px" onclick="registrarCocina()">Registrar despacho</button>
+    </div>
+  </div>
+  <div id="sec-sup-reg" style="display:none">
+    <div class="metrics">
+      <div class="metric"><div class="metric-label">REGISTROS BARISMO</div><div class="metric-value" id="sv-bar">0</div></div>
+      <div class="metric"><div class="metric-label">REGISTROS COCINA</div><div class="metric-value" id="sv-coc">0</div></div>
+    </div>
+    <div class="card"><div class="card-title">Últimos registros</div><div id="sv-ultimos"><div class="empty">Sin registros aún</div></div></div>
+  </div>
+</div>
+
+<!-- HISTORIAL -->
+<div class="section" id="sec-historial">
+  <div class="metrics">
+    <div class="metric"><div class="metric-label">TOTAL PRODUCIDO</div><div class="metric-value" id="h-total-prod">0</div></div>
+    <div class="metric"><div class="metric-label">REGISTROS</div><div class="metric-value" id="h-periodos">0</div></div>
+  </div>
+  <div class="card"><div class="card-title">Registros del día</div><div id="historial-body"><div class="empty">No hay registros aún</div></div></div>
+  <div style="display:flex;gap:8px;margin-top:4px">
+    <button class="btn-secondary" onclick="copiarHistorial()" style="flex:1">Copiar resumen</button>
+    <button class="btn-danger" onclick="limpiarHistorial()">Limpiar</button>
+  </div>
+</div>
+
+<!-- CRUCE -->
+<div class="section" id="sec-cruce">
+  <div class="card" style="border-left:3px solid #111">
+    <div class="card-title">Cruce de datos — Supervisor</div>
+    <div style="font-size:13px;color:#888">Seleccioná el periodo para cruzar los datos de barismo, cocina y caja.</div>
+  </div>
+  <div class="card"><div class="card-title">Periodo a cruzar</div><div class="periodo-grid" id="periodos-cruce"></div></div>
+  <div id="cruce-body" style="display:none">
+    <div class="metrics">
+      <div class="metric"><div class="metric-label">PROD. BARISMO</div><div class="metric-value" id="c-bar">—</div></div>
+      <div class="metric"><div class="metric-label">DESP. COCINA</div><div class="metric-value" id="c-coc">—</div></div>
+    </div>
+    <div class="card"><div class="card-title">Detalle barismo</div><div id="cruce-det-bar"><div class="empty">Sin datos</div></div></div>
+    <div class="card"><div class="card-title">Detalle cocina</div><div id="cruce-det-coc"><div class="empty">Sin datos</div></div></div>
+    <div class="card">
+      <div class="card-title">Observaciones del cruce</div>
+      <input class="form-input" type="text" id="obs-cruce" placeholder="Sin novedad / diferencia por...">
+      <button class="btn-primary" style="margin-top:12px" onclick="guardarCruce()">Guardar y copiar reporte</button>
+    </div>
+  </div>
+</div>
+
+<nav class="nav">
+  <button class="nav-btn active" id="nav-inicio" onclick="showSec('inicio')">
+    <svg viewBox="0 0 24 24"><path d="M3 12l9-9 9 9M5 10v9a1 1 0 001 1h4v-5h4v5h4a1 1 0 001-1v-9"/></svg>Inicio
+  </button>
+  <button class="nav-btn" id="nav-registro" onclick="showSec('registro')">
+    <svg viewBox="0 0 24 24"><path d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>Registrar
+  </button>
+  <button class="nav-btn" id="nav-historial" onclick="showSec('historial')">
+    <svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>Historial
+  </button>
+  <button class="nav-btn" id="nav-cruce" onclick="showSec('cruce')">
+    <svg viewBox="0 0 24 24"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>Cruce
+  </button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+const PERIODOS=[
+  {id:'p1',label:'8:15 – 9:00',tipo:'rush',nombre:'Rush matutino'},
+  {id:'p2',label:'9:00 – 10:15',tipo:'normal',nombre:'Entre clases'},
+  {id:'p3',label:'10:15 – 11:00',tipo:'rush',nombre:'Rush media mañana'},
+  {id:'p4',label:'11:00 – 11:45',tipo:'normal',nombre:'Pre-almuerzo'},
+  {id:'p5',label:'11:45 – 14:00',tipo:'rush',nombre:'Rush almuerzo'},
+  {id:'p6',label:'14:00 – 15:30',tipo:'normal',nombre:'Tarde tranquila'},
+  {id:'p7',label:'15:30 – 16:00',tipo:'rush',nombre:'Rush tarde'},
+  {id:'p8',label:'16:00 – 17:30',tipo:'normal',nombre:'Tarde normal'},
+  {id:'p9',label:'17:30 →',tipo:'rush',nombre:'Rush nocturno'},
+];
+const BEBIDAS=[
+  {c:'Espresso',n:'Espresso'},{c:'Espresso',n:'Espresso doble'},{c:'Espresso',n:'Macciato'},{c:'Espresso',n:'Espresso cortado'},
+  {c:'Calientes',n:'Capuccino S'},{c:'Calientes',n:'Capuccino M'},{c:'Calientes',n:'Capuccino L'},
+  {c:'Calientes',n:'Americano S'},{c:'Calientes',n:'Americano M'},{c:'Calientes',n:'Americano L'},
+  {c:'Calientes',n:'Mokaccino S'},{c:'Calientes',n:'Mokaccino M'},{c:'Calientes',n:'Chocolate S'},{c:'Calientes',n:'Chocolate M'},{c:'Calientes',n:'Flat White'},
+  {c:'Hot Latte',n:'Caramel Latte S'},{c:'Hot Latte',n:'Caramel Latte L'},{c:'Hot Latte',n:'Vainilla Latte S'},{c:'Hot Latte',n:'Vainilla Latte L'},
+  {c:'Hot Latte',n:'Chai Latte S'},{c:'Hot Latte',n:'Chai Latte L'},{c:'Hot Latte',n:'Menta Latte S'},{c:'Hot Latte',n:'Strawberry Latte S'},{c:'Hot Latte',n:'Matcha Latte S'},
+  {c:'Iced Latte',n:'Clasico Iced S'},{c:'Iced Latte',n:'Clasico Iced L'},{c:'Iced Latte',n:'Vainilla Iced S'},{c:'Iced Latte',n:'Strawberry Iced S'},
+  {c:'Iced Latte',n:'Moka Iced S'},{c:'Iced Latte',n:'Menta Iced S'},{c:'Iced Latte',n:'Chai Iced S'},{c:'Iced Latte',n:'Ice Matcha S'},{c:'Iced Latte',n:'Ice Orange S'},
+  {c:'Frappe',n:'Frappuccino Clasico'},{c:'Frappe',n:'Frappe Chocolate'},{c:'Frappe',n:'Frappe Vainilla'},{c:'Frappe',n:'Frappe Frutilla'},
+  {c:'Frappe',n:'Frappe Mora'},{c:'Frappe',n:'Frappe Oreo'},{c:'Frappe',n:'Frappe Coco'},{c:'Frappe',n:'Frappe Matcha'},{c:'Frappe',n:'Frappe Chai'},{c:'Frappe',n:'Frappe Caramelo'},
+  {c:'Top Series',n:'Jugo Frutos Rojos'},{c:'Top Series',n:'Espresso Tonic'},{c:'Top Series',n:'Green Apple Tonic'},{c:'Top Series',n:'Americano Frío'},
+];
+const COMIDAS=[{n:'Salchipapas'},{n:'Nuggets'},{n:'Hamburguesa'},{n:'Milanesa Napolitana'},{n:'Panini Napolitano'},{n:'Panini BBQ'},{n:'Panini Mostaza'}];
+const CATS_BAR=['Todos',...new Set(BEBIDAS.map(b=>b.c))];
+const SK='1111r_';
+const sv=(k,v)=>{try{localStorage.setItem(SK+k,JSON.stringify(v))}catch(e){}};
+const ld=(k,d)=>{try{const r=localStorage.getItem(SK+k);return r?JSON.parse(r):d}catch(e){return d}};
+let st={rol:ld('rol',''),nombre:ld('nombre',''),punto:ld('punto','Tupuraya 1'),sesion:ld('sesion',false),pBar:ld('pBar','p1'),pCoc:ld('pCoc','p1'),pCruce:ld('pCruce','p1'),catBar:ld('catBar','Todos'),cBar:ld('cBar',{}),cCoc:ld('cCoc',{}),regsBar:ld('regsBar',[]),regsCoc:ld('regsCoc',[])};
+function toast(m,e){const t=document.getElementById('toast');t.textContent=m;t.className='toast show'+(e?' error':'');setTimeout(()=>t.className='toast',2200);}
+function showSec(id){document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));document.getElementById('sec-'+id).classList.add('active');document.getElementById('nav-'+id).classList.add('active');if(id==='registro')renderReg();if(id==='historial')renderHist();if(id==='cruce')renderCruce();}
+function selRol(rol,bid){st.rol=rol;document.querySelectorAll('.rol-btn').forEach(b=>b.classList.remove('active'));document.getElementById(bid).classList.add('active');}
+function iniciarSesion(){const n=document.getElementById('nombre-user').value.trim();if(!st.rol){toast('Seleccioná tu rol',true);return;}if(!n){toast('Ingresá tu nombre',true);return;}st.nombre=n;st.punto=document.getElementById('punto-user').value;st.sesion=true;sv('rol',st.rol);sv('nombre',st.nombre);sv('punto',st.punto);sv('sesion',true);document.getElementById('h-rol').textContent=st.rol;document.getElementById('h-punto').textContent=st.punto;document.getElementById('h-fecha').textContent=new Date().toLocaleDateString('es-BO',{weekday:'short',day:'numeric',month:'short'});toast('✓ Turno iniciado — '+st.rol);showSec('registro');}
+function renderPeriodos(cid,tipo){const pid=tipo==='bar'?st.pBar:st.pCoc;document.getElementById(cid).innerHTML=PERIODOS.map(p=>`<button class="periodo-btn ${p.tipo==='rush'?'rush':''} ${p.id===pid?'active':''}" onclick="selPer('${p.id}','${tipo}')">${p.label}<br><small style="font-weight:400">${p.nombre}</small></button>`).join('');}
+function selPer(pid,tipo){if(tipo==='bar'){st.pBar=pid;sv('pBar',pid);}else{st.pCoc=pid;sv('pCoc',pid);}renderReg();const p=PERIODOS.find(x=>x.id===pid);const badge=document.getElementById('rush-badge');if(p&&p.tipo==='rush'){badge.textContent='RUSH';badge.className='rush-badge activo';}else{badge.textContent='NORMAL';badge.className='rush-badge normal';}}
+function renderReg(){document.getElementById('sec-barismo').style.display=st.rol==='Barismo'?'block':'none';document.getElementById('sec-cocina-reg').style.display=st.rol==='Cocina'?'block':'none';document.getElementById('sec-sup-reg').style.display=st.rol==='Supervisor'?'block':'none';if(st.rol==='Barismo'){renderPeriodos('periodos-barismo','bar');renderCatsBar();renderProdsBar();}if(st.rol==='Cocina'){renderPeriodos('periodos-cocina','coc');renderProdsCoc();}if(st.rol==='Supervisor'){document.getElementById('sv-bar').textContent=st.regsBar.length;document.getElementById('sv-coc').textContent=st.regsCoc.length;const todos=[...st.regsBar.map(r=>({...r,tipo:'Barismo'})),...st.regsCoc.map(r=>({...r,tipo:'Cocina'}))].sort((a,b)=>b.id-a.id).slice(0,5);const div=document.getElementById('sv-ultimos');if(!todos.length){div.innerHTML='<div class="empty">Sin registros</div>';return;}div.innerHTML=todos.map(r=>`<div class="registro-item"><div class="registro-header"><span class="registro-hora">${r.hora} · ${r.tipo}</span><span class="periodo-tag ${r.periodoTipo==='rush'?'tag-rush':'tag-normal'}">${r.periodoLabel}</span></div><div class="registro-items">${Object.entries(r.items).map(([n,q])=>q+'× '+n).join(', ')}</div></div>`).join('');}}
+function renderCatsBar(){document.getElementById('cat-bar-scroll').innerHTML=CATS_BAR.map(c=>`<button style="padding:7px 14px;border:1.5px solid ${c===st.catBar?'#111':'#ddd'};border-radius:20px;background:${c===st.catBar?'#111':'#fff'};color:${c===st.catBar?'#fff':'#888'};font-size:13px;white-space:nowrap;cursor:pointer;flex-shrink:0;font-family:'DM Sans',sans-serif" onclick="setCatBar('${c}')">${c}</button>`).join('');}
+function setCatBar(c){st.catBar=c;sv('catBar',c);renderCatsBar();renderProdsBar();}
+function renderProdsBar(){const items=st.catBar==='Todos'?BEBIDAS:BEBIDAS.filter(b=>b.c===st.catBar);document.getElementById('prods-barismo').innerHTML=items.map(b=>{const q=st.cBar[b.n]||0;return `<div class="prod-row"><div class="prod-name">${b.n}</div><div class="qty-control"><button class="qty-btn" onclick="chBar('${b.n}',-1)">−</button><div class="qty-num">${q}</div><button class="qty-btn" onclick="chBar('${b.n}',1)">+</button></div></div>`;}).join('');actResBar();}
+function chBar(n,d){const a=st.cBar[n]||0;const nv=Math.max(0,a+d);if(nv===0)delete st.cBar[n];else st.cBar[n]=nv;sv('cBar',st.cBar);renderProdsBar();}
+function actResBar(){const items=Object.entries(st.cBar).filter(([,v])=>v>0);const div=document.getElementById('resumen-barismo');if(!items.length){div.innerHTML='<div class="empty">Seleccioná bebidas arriba</div>';return;}const total=items.reduce((s,[,v])=>s+v,0);div.innerHTML=items.map(([n,q])=>`<div style="display:flex;justify-content:space-between;padding:6px 0;font-size:14px;border-bottom:1px solid #eee"><span>${n}</span><span style="font-weight:700">${q} uds</span></div>`).join('')+`<div style="display:flex;justify-content:space-between;padding:10px 0;font-size:15px;font-weight:700;border-top:2px solid #111;font-family:'Space Mono',monospace"><span>Total</span><span>${total} uds</span></div>`;}
+function registrarBarismo(){const items=Object.entries(st.cBar).filter(([,v])=>v>0);if(!items.length){toast('Seleccioná al menos una bebida',true);return;}const p=PERIODOS.find(x=>x.id===st.pBar);st.regsBar.push({id:st.regsBar.length+1,hora:new Date().toLocaleTimeString('es-BO',{hour:'2-digit',minute:'2-digit'}),periodo:st.pBar,periodoLabel:p.label,periodoTipo:p.tipo,periodoNombre:p.nombre,items:{...st.cBar},total:items.reduce((s,[,v])=>s+v,0),nombre:st.nombre,punto:st.punto});st.cBar={};sv('regsBar',st.regsBar);sv('cBar',{});renderProdsBar();toast('✓ Producción registrada');}
+function renderProdsCoc(){document.getElementById('prods-cocina').innerHTML=COMIDAS.map(c=>{const q=st.cCoc[c.n]||0;return `<div class="prod-row"><div class="prod-name">${c.n}</div><div class="qty-control"><button class="qty-btn" onclick="chCoc('${c.n}',-1)">−</button><div class="qty-num">${q}</div><button class="qty-btn" onclick="chCoc('${c.n}',1)">+</button></div></div>`;}).join('');actResCoc();}
+function chCoc(n,d){const a=st.cCoc[n]||0;const nv=Math.max(0,a+d);if(nv===0)delete st.cCoc[n];else st.cCoc[n]=nv;sv('cCoc',st.cCoc);renderProdsCoc();}
+function actResCoc(){const items=Object.entries(st.cCoc).filter(([,v])=>v>0);const div=document.getElementById('resumen-cocina');if(!items.length){div.innerHTML='<div class="empty">Seleccioná productos arriba</div>';return;}const total=items.reduce((s,[,v])=>s+v,0);div.innerHTML=items.map(([n,q])=>`<div style="display:flex;justify-content:space-between;padding:6px 0;font-size:14px;border-bottom:1px solid #eee"><span>${n}</span><span style="font-weight:700">${q} uds</span></div>`).join('')+`<div style="display:flex;justify-content:space-between;padding:10px 0;font-size:15px;font-weight:700;border-top:2px solid #111;font-family:'Space Mono',monospace"><span>Total</span><span>${total} uds</span></div>`;}
+function registrarCocina(){const items=Object.entries(st.cCoc).filter(([,v])=>v>0);if(!items.length){toast('Seleccioná al menos un producto',true);return;}const p=PERIODOS.find(x=>x.id===st.pCoc);st.regsCoc.push({id:st.regsCoc.length+1,hora:new Date().toLocaleTimeString('es-BO',{hour:'2-digit',minute:'2-digit'}),periodo:st.pCoc,periodoLabel:p.label,periodoTipo:p.tipo,periodoNombre:p.nombre,items:{...st.cCoc},total:items.reduce((s,[,v])=>s+v,0),nombre:st.nombre,punto:st.punto});st.cCoc={};sv('regsCoc',st.regsCoc);sv('cCoc',{});renderProdsCoc();toast('✓ Despacho registrado');}
+function renderHist(){const todos=st.rol==='Cocina'?st.regsCoc:st.regsBar;document.getElementById('h-total-prod').textContent=todos.reduce((s,r)=>s+r.total,0);document.getElementById('h-periodos').textContent=todos.length;const body=document.getElementById('historial-body');if(!todos.length){body.innerHTML='<div class="empty">No hay registros aún</div>';return;}body.innerHTML=[...todos].reverse().map(r=>`<div class="registro-item"><div class="registro-header"><span class="registro-hora">${r.hora} · #${r.id}</span><span class="periodo-tag ${r.periodoTipo==='rush'?'tag-rush':'tag-normal'}">${r.periodoNombre}</span></div><div class="registro-items">${Object.entries(r.items).map(([n,q])=>q+'× '+n).join(', ')}</div><div style="margin-top:4px;font-size:13px;font-weight:700;font-family:'Space Mono',monospace">${r.total} unidades</div></div>`).join('');}
+function renderCruce(){const pc=st.pCruce;document.getElementById('periodos-cruce').innerHTML=PERIODOS.map(p=>`<button class="periodo-btn ${p.tipo==='rush'?'rush':''} ${p.id===pc?'active':''}" onclick="selCruce('${p.id}')">${p.label}<br><small style="font-weight:400">${p.nombre}</small></button>`).join('');if(pc)calcCruce(pc);}
+function selCruce(pid){st.pCruce=pid;sv('pCruce',pid);renderCruce();}
+function calcCruce(pid){const rBar=st.regsBar.filter(r=>r.periodo===pid);const rCoc=st.regsCoc.filter(r=>r.periodo===pid);const tBar=rBar.reduce((s,r)=>s+r.total,0);const tCoc=rCoc.reduce((s,r)=>s+r.total,0);document.getElementById('cruce-body').style.display='block';document.getElementById('c-bar').textContent=tBar;document.getElementById('c-coc').textContent=tCoc;const iBar={};rBar.forEach(r=>Object.entries(r.items).forEach(([n,q])=>{iBar[n]=(iBar[n]||0)+q;}));const iCoc={};rCoc.forEach(r=>Object.entries(r.items).forEach(([n,q])=>{iCoc[n]=(iCoc[n]||0)+q;}));const dBar=document.getElementById('cruce-det-bar');if(!Object.keys(iBar).length){dBar.innerHTML='<div class="empty">Sin registros de barismo</div>';}else{dBar.innerHTML=`<table class="cruce-table"><thead><tr><th>BEBIDA</th><th>CANTIDAD</th></tr></thead><tbody>`+Object.entries(iBar).map(([n,q])=>`<tr><td>${n}</td><td style="font-weight:700">${q} uds</td></tr>`).join('')+'</tbody></table>';}
+const dCoc=document.getElementById('cruce-det-coc');if(!Object.keys(iCoc).length){dCoc.innerHTML='<div class="empty">Sin registros de cocina</div>';}else{dCoc.innerHTML=`<table class="cruce-table"><thead><tr><th>PRODUCTO</th><th>CANTIDAD</th></tr></thead><tbody>`+Object.entries(iCoc).map(([n,q])=>`<tr><td>${n}</td><td style="font-weight:700">${q} uds</td></tr>`).join('')+'</tbody></table>';}}
+function guardarCruce(){const pid=st.pCruce;const p=PERIODOS.find(x=>x.id===pid);const rBar=st.regsBar.filter(r=>r.periodo===pid);const rCoc=st.regsCoc.filter(r=>r.periodo===pid);const tBar=rBar.reduce((s,r)=>s+r.total,0);const tCoc=rCoc.reduce((s,r)=>s+r.total,0);const iBar={};rBar.forEach(r=>Object.entries(r.items).forEach(([n,q])=>{iBar[n]=(iBar[n]||0)+q;}));const iCoc={};rCoc.forEach(r=>Object.entries(r.items).forEach(([n,q])=>{iCoc[n]=(iCoc[n]||0)+q;}));const obs=document.getElementById('obs-cruce').value||'Sin novedad';const txt=`CRUCE — 11:11 Specialty Coffee\nPunto: ${st.punto} | ${new Date().toLocaleDateString('es-BO')}\nPeriodo: ${p.label} — ${p.nombre}\n\nBARISMO: ${tBar} bebidas\n${Object.entries(iBar).map(([n,q])=>`  ${q}× ${n}`).join('\n')||'  Sin registros'}\n\nCOCINA: ${tCoc} productos\n${Object.entries(iCoc).map(([n,q])=>`  ${q}× ${n}`).join('\n')||'  Sin registros'}\n\nObs: ${obs}\nSupervisor: ${st.nombre}`;if(navigator.clipboard)navigator.clipboard.writeText(txt).then(()=>toast('✓ Cruce copiado'));}
+function copiarHistorial(){const todos=st.rol==='Cocina'?st.regsCoc:st.regsBar;const txt=`HISTORIAL ${st.rol.toUpperCase()} — ${st.punto}\n${new Date().toLocaleDateString('es-BO')} | ${st.nombre}\n\n`+todos.map(r=>`[${r.hora}] ${r.periodoNombre} — ${Object.entries(r.items).map(([n,q])=>q+'×'+n).join(', ')} (${r.total} uds)`).join('\n');if(navigator.clipboard)navigator.clipboard.writeText(txt).then(()=>toast('✓ Copiado'));}
+function limpiarHistorial(){if(!confirm('¿Limpiar todos los registros del día?'))return;st.regsBar=[];st.regsCoc=[];sv('regsBar',[]);sv('regsCoc',[]);renderHist();toast('Registros limpiados');}
+if(st.sesion&&st.rol&&st.nombre){document.getElementById('h-rol').textContent=st.rol;document.getElementById('h-punto').textContent=st.punto;document.getElementById('h-fecha').textContent=new Date().toLocaleDateString('es-BO',{weekday:'short',day:'numeric',month:'short'});const map={'Barismo':'rb-barismo','Cocina':'rb-cocina','Supervisor':'rb-supervisor'};document.querySelectorAll('.rol-btn').forEach(b=>b.classList.remove('active'));if(map[st.rol])document.getElementById(map[st.rol]).classList.add('active');document.getElementById('nombre-user').value=st.nombre;document.getElementById('punto-user').value=st.punto;}
+</script>
+</body>
+</html>
