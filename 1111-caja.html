@@ -500,9 +500,29 @@ const MENU = [
 ];
 const CATS = ['Todos',...[...new Set(MENU.map(p=>p.c))]];
 
+const STORAGE_KEY = '1111_caja_estado';
+
+function guardarEstado() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(st)); } catch(e) {}
+}
+
+function cargarEstado() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const saved = JSON.parse(raw);
+    const hoy = new Date().toDateString();
+    if (saved._fecha !== hoy) {
+      localStorage.removeItem(STORAGE_KEY);
+      return;
+    }
+    Object.assign(st, saved);
+  } catch(e) {}
+}
+
 let st = {
   punto:'Tupuraya 1', abierto:false, fondo:0, responsable:'',
-  cantidades:{}, ventas:[], egresos:[], catActiva:'Todos'
+  cantidades:{}, ventas:[], egresos:[], catActiva:'Todos', _fecha: new Date().toDateString()
 };
 
 function toast(msg, error=false) {
@@ -535,6 +555,8 @@ function abrirCaja() {
   const r = document.getElementById('responsable').value.trim();
   if(!r) { toast('Ingresá el nombre del responsable', true); return; }
   st.fondo=f; st.responsable=r; st.abierto=true;
+  st._fecha = new Date().toDateString();
+  guardarEstado();
   document.getElementById('status-pill').textContent='ABIERTA';
   document.getElementById('status-pill').className='status-pill';
   document.getElementById('header-punto').textContent=st.punto;
@@ -621,6 +643,7 @@ function registrarVenta() {
     punto:st.punto, items:{...st.cantidades}, total, ef, qr, tj
   });
   st.cantidades={};
+  guardarEstado();
   document.getElementById('p-ef').value='';
   document.getElementById('p-qr').value='';
   document.getElementById('p-tj').value='';
@@ -641,6 +664,7 @@ function addEgreso() {
   });
   document.getElementById('eg-monto').value='';
   document.getElementById('eg-desc').value='';
+  guardarEstado();
   renderEgresos(); toast('✓ Egreso registrado');
 }
 
@@ -771,6 +795,7 @@ function limpiarDia() {
   if(!confirm('¿Limpiar todas las ventas y egresos del día?')) return;
   st.ventas=[]; st.egresos=[]; st.abierto=false; st.cantidades={};
   st.fondo=0; st.responsable='';
+  localStorage.removeItem(STORAGE_KEY);
   document.getElementById('status-pill').textContent='SIN ABRIR';
   document.getElementById('status-pill').className='status-pill closed';
   document.getElementById('header-punto').textContent='—';
@@ -778,6 +803,20 @@ function limpiarDia() {
   actualizarHistorial(); toast('Día limpiado');
 }
 
+function restaurarUI() {
+  if (!st.abierto) return;
+  document.getElementById('status-pill').textContent='ABIERTA';
+  document.getElementById('status-pill').className='status-pill';
+  document.getElementById('header-punto').textContent=st.punto;
+  document.getElementById('header-resp').textContent=st.responsable;
+  document.getElementById('header-fecha').textContent=new Date().toLocaleDateString('es-BO',{weekday:'short',day:'numeric',month:'short'});
+  const map={'Tupuraya 1':'pb-t1','San Luis':'pb-sl','Evento':'pb-ev'};
+  document.querySelectorAll('.punto-btn').forEach(b=>b.classList.remove('active'));
+  if(map[st.punto]) document.getElementById(map[st.punto]).classList.add('active');
+}
+
+cargarEstado();
+restaurarUI();
 document.getElementById('header-fecha').textContent = new Date().toLocaleDateString('es-BO',{weekday:'short',day:'numeric',month:'short'});
 </script>
 </body>
